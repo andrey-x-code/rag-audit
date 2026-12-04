@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RagAudit.Dashboard/RagAudit.Dashboard.csproj" />
+    <Project Path="src/RagAudit.Evaluation.Api/RagAudit.Evaluation.Api.csproj" />
+    <Project Path="src/RagAudit.Evaluation.Worker/RagAudit.Evaluation.Worker.csproj" />
+    <Project Path="src/RagAudit.RagService/RagAudit.RagService.csproj" />
+  </Folder>
+</Solution>
