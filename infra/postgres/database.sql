@@ -1,0 +1,5 @@
+CREATE DATABASE evaluation;
+CREATE DATABASE rag;
+
+\connect rag
+CREATE EXTENSION IF NOT EXISTS vector;

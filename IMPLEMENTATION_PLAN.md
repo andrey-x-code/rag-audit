@@ -11,7 +11,7 @@ Rag Audit сравнивает конфигурации RAG на одном на
 ## Этап 1. Каркас и инфраструктура
 
 - [x] Создать .NET-решение с Evaluation API, Evaluation Worker, RAG Service и Blazor Dashboard.
-- [ ] Настроить Docker Compose с PostgreSQL и `pgvector`, RabbitMQ и Kafka. Создать отдельные базы для Evaluation и RAG.
+- [x] Настроить Docker Compose с PostgreSQL и `pgvector`, RabbitMQ и Kafka. Создать отдельные базы для Evaluation и RAG.
 - [ ] Настроить проверки готовности сервисов, конфигурацию через переменные окружения и сборку в GitHub Actions. Добавить пример локальной конфигурации без секретов.
 
 **Готовность.** Решение собирается в CI, сервисы проходят проверки готовности при локальном запуске.
