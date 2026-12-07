@@ -1,4 +1,58 @@
+x-app-environment: &app-environment
+  ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+
+x-app-healthcheck: &app-healthcheck
+  test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "2", "http://127.0.0.1:8080/health/ready"]
+  interval: 5s
+  timeout: 3s
+  retries: 6
+  start_period: 10s
+
 services:
+  evaluation-api:
+    build:
+      context: .
+      args:
+        PROJECT_NAME: RagAudit.Evaluation.Api
+    command: ["dotnet", "RagAudit.Evaluation.Api.dll"]
+    environment: *app-environment
+    healthcheck: *app-healthcheck
+    ports:
+      - "127.0.0.1:${EVALUATION_API_PORT:-5101}:8080"
+
+  rag-service:
+    build:
+      context: .
+      args:
+        PROJECT_NAME: RagAudit.RagService
+    command: ["dotnet", "RagAudit.RagService.dll"]
+    environment: *app-environment
+    healthcheck: *app-healthcheck
+    ports:
+      - "127.0.0.1:${RAG_SERVICE_PORT:-5102}:8080"
+
+  dashboard:
+    build:
+      context: .
+      args:
+        PROJECT_NAME: RagAudit.Dashboard
+    command: ["dotnet", "RagAudit.Dashboard.dll"]
+    environment: *app-environment
+    healthcheck: *app-healthcheck
+    ports:
+      - "127.0.0.1:${DASHBOARD_PORT:-5103}:8080"
+
+  evaluation-worker:
+    build:
+      context: .
+      args:
+        PROJECT_NAME: RagAudit.Evaluation.Worker
+    command: ["dotnet", "RagAudit.Evaluation.Worker.dll"]
+    environment: *app-environment
+    healthcheck: *app-healthcheck
+    ports:
+      - "127.0.0.1:${EVALUATION_WORKER_PORT:-5104}:8080"
+
   postgres:
     image: pgvector/pgvector:0.8.1-pg17
     restart: unless-stopped
