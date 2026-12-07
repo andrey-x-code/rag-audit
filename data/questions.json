@@ -1,0 +1,692 @@
+{
+  "cases": [
+    {
+      "case_id": "ticket-cost",
+      "question": "Сколько стоит оформить обычный читательский билет?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "fee_rub",
+          "value": 0
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "membership",
+          "section_id": "registration"
+        }
+      ]
+    },
+    {
+      "case_id": "ticket-network",
+      "question": "Действует ли билет, оформленный в Речном филиале, в Центральном?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "valid_in_all_branches",
+          "value": true
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "membership",
+          "section_id": "registration"
+        }
+      ]
+    },
+    {
+      "case_id": "child-signup",
+      "question": "Кто оформляет билет для 12-летнего ребёнка и какие документы нужно принести?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "applicant",
+          "value": "Родитель или законный представитель"
+        },
+        {
+          "key": "representative_document",
+          "value": "Документ представителя"
+        },
+        {
+          "key": "child_document",
+          "value": "Свидетельство о рождении"
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "membership",
+          "section_id": "child-membership"
+        }
+      ]
+    },
+    {
+      "case_id": "self-signup",
+      "question": "С какого возраста можно самостоятельно оформить билет по паспорту?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "minimum_age_years",
+          "value": 14
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "membership",
+          "section_id": "child-membership"
+        }
+      ]
+    },
+    {
+      "case_id": "replace-ticket",
+      "question": "Что происходит с действующими бронями при замене потерянного билета?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "holds",
+          "value": "Переводятся на новый номер"
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "membership",
+          "section_id": "account-updates"
+        }
+      ]
+    },
+    {
+      "case_id": "guest-ticket",
+      "question": "Сколько дней действует временный билет и сколько печатных изданий можно взять по нему одновременно?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "validity_calendar_days",
+          "value": 90
+        },
+        {
+          "key": "print_loan_limit",
+          "value": 3
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "membership",
+          "section_id": "temporary-membership"
+        }
+      ]
+    },
+    {
+      "case_id": "guest-digital",
+      "question": "Может ли обладатель временного билета пользоваться электронной коллекцией из дома и какой билет нужен для этого?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "temporary_ticket_remote_access",
+          "value": false
+        },
+        {
+          "key": "required_ticket",
+          "value": "Обычный читательский билет"
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "membership",
+          "section_id": "temporary-membership"
+        },
+        {
+          "document_id": "digital-library",
+          "section_id": "remote-access"
+        }
+      ]
+    },
+    {
+      "case_id": "loan-periods",
+      "question": "На сколько дней выдают печатные книги и журналы по обычному билету?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "book_calendar_days",
+          "value": 21
+        },
+        {
+          "key": "magazine_calendar_days",
+          "value": 7
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "loans",
+          "section_id": "loan-limits"
+        }
+      ]
+    },
+    {
+      "case_id": "loan-limit",
+      "question": "Сколько печатных изданий одновременно можно взять по обычному билету, если брать их в разных филиалах?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "total_print_limit",
+          "value": 7
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "loans",
+          "section_id": "loan-limits"
+        }
+      ]
+    },
+    {
+      "case_id": "renew-period",
+      "question": "Сколько раз и на какой срок можно продлить выдачу книги?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "renewal_limit",
+          "value": 1
+        },
+        {
+          "key": "extra_calendar_days",
+          "value": 14
+        },
+        {
+          "key": "period_start",
+          "value": "Текущая дата возврата"
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "loans",
+          "section_id": "renewals"
+        }
+      ]
+    },
+    {
+      "case_id": "renew-reserved",
+      "question": "Можно ли до даты возврата продлить книгу, которую успел забронировать другой читатель?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "renewal_allowed",
+          "value": false
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "loans",
+          "section_id": "renewals"
+        }
+      ]
+    },
+    {
+      "case_id": "return-magazine",
+      "question": "Можно ли сдать журнал из Центрального филиала в Речном и как это сделать?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "return_at_riverside_allowed",
+          "value": true
+        },
+        {
+          "key": "return_method",
+          "value": "На стойке выдачи в часы работы"
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "loans",
+          "section_id": "returns"
+        }
+      ]
+    },
+    {
+      "case_id": "return-box-location",
+      "question": "Где находится круглосуточный ящик для книг и какой датой учитывается возврат?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "branch",
+          "value": "Центральный"
+        },
+        {
+          "key": "address",
+          "value": "Садовая улица, дом 12"
+        },
+        {
+          "key": "box_location",
+          "value": "У входа со двора"
+        },
+        {
+          "key": "return_date",
+          "value": "День помещения книги в ящик"
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "branches",
+          "section_id": "central-branch"
+        },
+        {
+          "document_id": "loans",
+          "section_id": "returns"
+        }
+      ]
+    },
+    {
+      "case_id": "riverside-hold-deadline",
+      "question": "В какой день заканчивается бронь книги, если уведомление пришло в воскресенье и выдача назначена в Речном филиале?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "pickup_deadline_weekday",
+          "value": "Пятница"
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "loans",
+          "section_id": "hold-pickup"
+        },
+        {
+          "document_id": "branches",
+          "section_id": "riverside-branch"
+        }
+      ]
+    },
+    {
+      "case_id": "overdue-policy",
+      "question": "Что происходит с новыми выдачами и денежным штрафом, если есть просроченная книга?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "new_loans_suspended",
+          "value": true
+        },
+        {
+          "key": "monetary_fine",
+          "value": false
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "loans",
+          "section_id": "overdue-items"
+        }
+      ]
+    },
+    {
+      "case_id": "lost-magazine",
+      "question": "Куда сообщить о потерянном журнале и когда закроют выдачу?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "contact_branch",
+          "value": "Филиал, который оформил выдачу"
+        },
+        {
+          "key": "loan_closed",
+          "value": "После приёмки замены"
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "loans",
+          "section_id": "lost-items"
+        }
+      ]
+    },
+    {
+      "case_id": "central-saturday",
+      "question": "До какого времени открыт Центральный филиал в субботу?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "closes_at",
+          "value": "18:00"
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "branches",
+          "section_id": "central-branch"
+        }
+      ]
+    },
+    {
+      "case_id": "sunday-visit",
+      "question": "Какой из двух филиалов открыт в воскресенье и в какие часы?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "open_branch",
+          "value": "Речной"
+        },
+        {
+          "key": "opens_at",
+          "value": "10:00"
+        },
+        {
+          "key": "closes_at",
+          "value": "16:00"
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "branches",
+          "section_id": "central-branch"
+        },
+        {
+          "document_id": "branches",
+          "section_id": "riverside-branch"
+        }
+      ]
+    },
+    {
+      "case_id": "room-booking",
+      "question": "За сколько дней можно забронировать место в читальном зале и на какой максимальный срок?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "advance_calendar_days",
+          "value": 7
+        },
+        {
+          "key": "maximum_duration_hours",
+          "value": 2
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "branches",
+          "section_id": "room-booking"
+        }
+      ]
+    },
+    {
+      "case_id": "print-cost",
+      "question": "Сколько стоит распечатать три чёрно-белые страницы А4 в Центральном филиале?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "total_rub",
+          "value": 15
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "branches",
+          "section_id": "printing"
+        }
+      ]
+    },
+    {
+      "case_id": "digital-loan",
+      "question": "Сколько электронных изданий можно взять одновременно и через сколько дней закроется доступ?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "simultaneous_limit",
+          "value": 2
+        },
+        {
+          "key": "access_calendar_days",
+          "value": 14
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "digital-library",
+          "section_id": "digital-loans"
+        }
+      ]
+    },
+    {
+      "case_id": "digital-queue",
+      "question": "Сколько времени дают на получение освободившегося электронного экземпляра?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "claim_window_hours",
+          "value": 48
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "digital-library",
+          "section_id": "digital-holds"
+        }
+      ]
+    },
+    {
+      "case_id": "new-email",
+      "question": "Где поменять электронную почту и на какой адрес придёт восстановление пароля электронной библиотеки?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "update_location",
+          "value": "Личный кабинет"
+        },
+        {
+          "key": "password_recovery_email",
+          "value": "Новый адрес электронной почты"
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "membership",
+          "section_id": "account-updates"
+        },
+        {
+          "document_id": "digital-library",
+          "section_id": "remote-access"
+        }
+      ]
+    },
+    {
+      "case_id": "newspaper-archive",
+      "question": "Где можно открыть архив городской газеты и сколько длится один сеанс?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "location",
+          "value": "Компьютеры Центрального филиала"
+        },
+        {
+          "key": "session_minutes",
+          "value": 45
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "digital-library",
+          "section_id": "in-library-resources"
+        }
+      ]
+    },
+    {
+      "case_id": "lecture-signup",
+      "question": "За сколько дней открывается запись на лекцию и нужен ли читательский билет?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "registration_advance_calendar_days",
+          "value": 14
+        },
+        {
+          "key": "library_card_required",
+          "value": false
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "events",
+          "section_id": "event-registration"
+        }
+      ]
+    },
+    {
+      "case_id": "event-waitlist",
+      "question": "Сколько часов дают участнику листа ожидания на подтверждение места?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "confirmation_hours",
+          "value": 24
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "events",
+          "section_id": "waitlist"
+        }
+      ]
+    },
+    {
+      "case_id": "child-workshop",
+      "question": "Какого возраста должны быть участники детского мастер-класса и может ли сопровождающий уйти во время занятия?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "minimum_age_years",
+          "value": 8
+        },
+        {
+          "key": "maximum_age_years",
+          "value": 12
+        },
+        {
+          "key": "adult_must_stay_in_branch",
+          "value": true
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "events",
+          "section_id": "child-workshops"
+        }
+      ]
+    },
+    {
+      "case_id": "school-group",
+      "question": "Каков максимальный размер группы на экскурсии, включая сопровождающих?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "max_group_size",
+          "value": 20
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "events",
+          "section_id": "group-visits"
+        }
+      ]
+    },
+    {
+      "case_id": "step-free-central",
+      "question": "Через какой вход можно попасть в Центральный филиал без ступеней?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "entrance",
+          "value": "Со двора"
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "accessibility",
+          "section_id": "step-free-access"
+        }
+      ]
+    },
+    {
+      "case_id": "audiobook-limit",
+      "question": "Можно ли взять ещё аудиокнигу, если оба места электронной выдачи уже заняты?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "extra_audiobook_allowed",
+          "value": false
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "digital-library",
+          "section_id": "digital-loans"
+        },
+        {
+          "document_id": "accessibility",
+          "section_id": "accessible-formats"
+        }
+      ]
+    },
+    {
+      "case_id": "home-delivery",
+      "question": "В какой день привозят издания на дом и сколько можно получить за визит?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "weekday",
+          "value": "Четверг"
+        },
+        {
+          "key": "maximum_items",
+          "value": 5
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "accessibility",
+          "section_id": "home-delivery"
+        }
+      ]
+    },
+    {
+      "case_id": "catalog-help",
+      "question": "Сколько длится индивидуальная консультация по электронному каталогу в Центральном филиале?",
+      "has_answer": true,
+      "expected_facts": [
+        {
+          "key": "maximum_minutes",
+          "value": 30
+        }
+      ],
+      "sources": [
+        {
+          "document_id": "accessibility",
+          "section_id": "assisted-service"
+        }
+      ]
+    },
+    {
+      "case_id": "holiday-hours",
+      "question": "Как работает Речной филиал 1 января?",
+      "has_answer": false,
+      "expected_facts": [],
+      "sources": []
+    },
+    {
+      "case_id": "delivery-phone",
+      "question": "По какому номеру телефона можно заказать доставку книг на дом?",
+      "has_answer": false,
+      "expected_facts": [],
+      "sources": []
+    },
+    {
+      "case_id": "digital-file-formats",
+      "question": "В каких файловых форматах библиотека выдаёт электронные книги?",
+      "has_answer": false,
+      "expected_facts": [],
+      "sources": []
+    },
+    {
+      "case_id": "workshop-date",
+      "question": "Когда состоится ближайший детский мастер-класс в Речном филиале?",
+      "has_answer": false,
+      "expected_facts": [],
+      "sources": []
+    }
+  ]
+}
