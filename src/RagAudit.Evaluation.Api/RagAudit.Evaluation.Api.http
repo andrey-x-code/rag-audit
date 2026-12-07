@@ -2,3 +2,6 @@
 
 ### OpenAPI document (Development)
 GET {{baseUrl}}/openapi/v1.json
+
+### Readiness
+GET {{baseUrl}}/health/ready

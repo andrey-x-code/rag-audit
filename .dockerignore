@@ -1,0 +1,11 @@
+**
+!global.json
+!Directory.Build.props
+!Directory.Packages.props
+!RagAudit.slnx
+!src/
+!src/**
+**/bin
+**/obj
+**/.env
+**/.env.*
