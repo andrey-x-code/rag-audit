@@ -1,7 +1,30 @@
 @baseUrl = http://localhost:5101
+@corpusVersion = 34782a9cb03d9b3de3d20a7bbab0c9ea6c4465d94cc0db3e2470749e7490c221
+@questionSetVersion = f92ccf328f75b1017bca95c1416dbdecc1e766f1ca7cbb0b9d9cd29de4ed9686
+@experimentVersion = 8b92a002ba679cce8874b3b4c0f20a005bdce77ee5d7efcb53ad314321c52748
 
 ### OpenAPI document (Development)
 GET {{baseUrl}}/openapi/v1.json
 
 ### Readiness
 GET {{baseUrl}}/health/ready
+
+### Запустить прогон после импорта демонабора
+# @name createRun
+POST {{baseUrl}}/api/runs
+Content-Type: application/json
+
+{
+  "corpusVersion": "{{corpusVersion}}",
+  "questionSetVersion": "{{questionSetVersion}}",
+  "experimentVersion": "{{experimentVersion}}"
+}
+
+### Получить статус прогона
+GET {{baseUrl}}/api/runs/{{createRun.response.body.$.runId}}
+
+### Получить результаты вопросов
+GET {{baseUrl}}/api/runs/{{createRun.response.body.$.runId}}/results
+
+### Несуществующий прогон
+GET {{baseUrl}}/api/runs/00000000-0000-0000-0000-000000000000

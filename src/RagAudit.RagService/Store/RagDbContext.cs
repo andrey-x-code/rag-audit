@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using RagAudit.RagService.Configurations;
 using RagAudit.RagService.Store.Entities;
+using RagAudit.RagService.Store.EntityConfigurations;
 
 namespace RagAudit.RagService.Store;
 

@@ -6,6 +6,20 @@ public sealed class DatasetSnapshots(string root)
 {
     private readonly VersionStore store = new(root);
 
+    /// <summary>Загружает вопросы и проверяет их эталонные ссылки по выбранному корпусу.</summary>
+    /// <param name="corpusVersion">Версия корпуса.</param>
+    /// <param name="questionSetVersion">Версия набора вопросов.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    public async Task<IReadOnlyList<DatasetCase>> ReadCasesAsync(string corpusVersion, string questionSetVersion,
+        CancellationToken cancellationToken = default)
+    {
+        var corpus = await ReadCorpusAsync(corpusVersion, cancellationToken);
+        var questions = await store.ReadVersionAsync("question-sets", questionSetVersion, DatasetJson.Default.QuestionSet,
+            cancellationToken);
+        DatasetImport.Validate(questions, corpus);
+        return questions.Cases.Select(question => new DatasetCase(question.CaseId, question.QuestionText)).ToArray();
+    }
+
     /// <summary>Загружает снимок корпуса после проверки контрольной суммы.</summary>
     /// <param name="version">Контрольная сумма запрошенного снимка в формате SHA-256.</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
@@ -22,3 +36,8 @@ public sealed class DatasetSnapshots(string root)
         return experiment;
     }
 }
+
+/// <summary>Вопрос, идентифицируемый внутри версионированного набора.</summary>
+/// <param name="Id">Идентификатор вопроса.</param>
+/// <param name="Text">Текст для передачи в RAG Service.</param>
+public sealed record DatasetCase(string Id, string Text);
