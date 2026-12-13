@@ -12,6 +12,20 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.1-pg17
+        env:
+          POSTGRES_DB: rag
+          POSTGRES_USER: rag_audit
+          POSTGRES_PASSWORD: rag-audit-local
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U rag_audit -d rag"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-dotnet@v5
@@ -19,3 +33,40 @@ jobs:
           global-json-file: global.json
       - run: dotnet restore RagAudit.slnx
       - run: dotnet build RagAudit.slnx --configuration Release --no-restore
+      - name: Run unit tests
+        run: dotnet test RagAudit.slnx --configuration Release --no-build --filter "Category!=Integration"
+      - name: Run gRPC integration tests
+        shell: bash
+        env:
+          ConnectionStrings__Rag: Host=127.0.0.1;Database=rag;Username=rag_audit;Password=rag-audit-local
+          Rag__ModelProvider: Deterministic
+          RAG_TEST_GRPC_URL: http://localhost:5202
+        run: |
+          mkdir -p .artifacts/dataset-store
+          export Rag__DatasetStore="$PWD/.artifacts/dataset-store"
+          versions400=$(dotnet run --project src/RagAudit.Datasets --configuration Release --no-build -- import "$Rag__DatasetStore" data/corpus data/questions.json data/experiments/chunks-400.json)
+          versions800=$(dotnet run --project src/RagAudit.Datasets --configuration Release --no-build -- import "$Rag__DatasetStore" data/corpus data/questions.json data/experiments/chunks-800.json)
+          RAG_TEST_CORPUS_VERSION=$(jq -er '.corpus_version | select(length > 0)' <<< "$versions400")
+          RAG_TEST_EXPERIMENT_400=$(jq -er '.experiment_version | select(length > 0)' <<< "$versions400")
+          RAG_TEST_EXPERIMENT_800=$(jq -er '.experiment_version | select(length > 0)' <<< "$versions800")
+          export RAG_TEST_CORPUS_VERSION RAG_TEST_EXPERIMENT_400 RAG_TEST_EXPERIMENT_800
+
+          dotnet src/RagAudit.RagService/bin/Release/net10.0/RagAudit.RagService.dll --contentRoot "$PWD/src/RagAudit.RagService" > .artifacts/rag-service.log 2>&1 &
+          service_pid=$!
+          trap 'kill "$service_pid" 2>/dev/null || true' EXIT
+
+          for attempt in {1..60}; do
+            if curl --fail --silent --max-time 2 http://localhost:5102/health/ready > /dev/null; then
+              break
+            fi
+            if ! kill -0 "$service_pid" 2>/dev/null || [ "$attempt" -eq 60 ]; then
+              cat .artifacts/rag-service.log
+              exit 1
+            fi
+            sleep 1
+          done
+
+          if ! dotnet test RagAudit.slnx --configuration Release --no-build --filter "Category=Integration"; then
+            cat .artifacts/rag-service.log
+            exit 1
+          fi

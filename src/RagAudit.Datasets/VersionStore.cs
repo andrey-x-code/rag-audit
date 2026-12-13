@@ -7,11 +7,17 @@ namespace RagAudit.Datasets;
 /// <summary>
 /// Хранит JSON-снимки по контрольным суммам и сохраняет записи прогонов.
 /// </summary>
+/// <param name="root">Путь к корневому каталогу хранилища снимков.</param>
 internal sealed class VersionStore(string root)
 {
     /// <summary>
     /// Сохраняет JSON-снимок и возвращает его SHA-256 как идентификатор версии.
     /// </summary>
+    /// <typeparam name="T">Тип данных, которые читает или записывает операция.</typeparam>
+    /// <param name="kind">Категория снимка и имя подкаталога.</param>
+    /// <param name="value">Данные сохраняемого снимка.</param>
+    /// <param name="type">Метаданные JSON для типа снимка.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
     public async Task<string> SaveVersionAsync<T>(string kind, T value, JsonTypeInfo<T> type, CancellationToken cancellationToken)
     {
         var bytes = JsonSerializer.SerializeToUtf8Bytes(value, type);
@@ -23,6 +29,11 @@ internal sealed class VersionStore(string root)
     /// <summary>
     /// Загружает снимок указанной версии после проверки его контрольной суммы.
     /// </summary>
+    /// <typeparam name="T">Тип данных, которые читает или записывает операция.</typeparam>
+    /// <param name="kind">Категория снимка и имя подкаталога.</param>
+    /// <param name="version">Контрольная сумма запрошенного снимка в формате SHA-256.</param>
+    /// <param name="type">Метаданные JSON для типа снимка.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
     public async Task<T> ReadVersionAsync<T>(string kind, string version, JsonTypeInfo<T> type, CancellationToken cancellationToken)
         where T : class
     {
@@ -44,6 +55,8 @@ internal sealed class VersionStore(string root)
     /// <summary>
     /// Проверяет совместимость выбранных снимков и сохраняет прогон с закреплёнными версиями.
     /// </summary>
+    /// <param name="versions">Идентификаторы снимков для записи прогона.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
     public async Task<Run> CreateRunAsync(Versions versions, CancellationToken cancellationToken)
     {
         var json = DatasetJson.Default;
@@ -65,12 +78,20 @@ internal sealed class VersionStore(string root)
     /// <summary>
     /// Читает входной JSON-файл и десериализует его по переданному описанию типа.
     /// </summary>
+    /// <typeparam name="T">Тип данных, которые читает или записывает операция.</typeparam>
+    /// <param name="path">Путь к входному JSON-файлу.</param>
+    /// <param name="type">Метаданные JSON для типа снимка.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
     public static async Task<T> ReadInputAsync<T>(string path, JsonTypeInfo<T> type, CancellationToken cancellationToken)
         where T : class => Deserialize(await File.ReadAllBytesAsync(path, cancellationToken), path, type);
 
     /// <summary>
     /// Десериализует UTF-8 JSON с необязательной меткой BOM и указывает путь в сообщениях об ошибках.
     /// </summary>
+    /// <typeparam name="T">Тип данных, которые читает или записывает операция.</typeparam>
+    /// <param name="bytes">Содержимое JSON-файла в UTF-8.</param>
+    /// <param name="path">Путь к файлу для сообщений об ошибках.</param>
+    /// <param name="type">Метаданные JSON для типа снимка.</param>
     private static T Deserialize<T>(byte[] bytes, string path, JsonTypeInfo<T> type) where T : class
     {
         try
@@ -92,11 +113,15 @@ internal sealed class VersionStore(string root)
     /// <summary>
     /// Возвращает SHA-256 в виде шестнадцатеричной строки в нижнем регистре.
     /// </summary>
+    /// <param name="bytes">Байты для вычисления SHA-256.</param>
     private static string Hash(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
 
     /// <summary>
     /// Публикует файл атомарным перемещением и проверяет содержимое, если файл уже существует.
     /// </summary>
+    /// <param name="path">Путь публикуемого файла.</param>
+    /// <param name="bytes">Содержимое публикуемого файла.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
     private static async Task PublishAsync(string path, byte[] bytes, CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);

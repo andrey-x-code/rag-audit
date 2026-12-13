@@ -34,6 +34,8 @@ internal static partial class DatasetImport
     /// <summary>
     /// Читает Markdown-файлы из указанной директории и проверяет уникальность идентификаторов документов.
     /// </summary>
+    /// <param name="directory">Каталог с Markdown-файлами корпуса.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
     public static async Task<Corpus> ReadCorpusAsync(string directory, CancellationToken cancellationToken)
     {
         var documents = new List<Document>();
@@ -59,6 +61,9 @@ internal static partial class DatasetImport
     /// <summary>
     /// Извлекает заголовок и разделы документа, проверяя их структуру и уникальность якорей.
     /// </summary>
+    /// <param name="id">Идентификатор документа.</param>
+    /// <param name="markdown">Нормализованный Markdown документа.</param>
+    /// <param name="path">Путь к файлу для сообщений об ошибках.</param>
     private static Document ParseDocument(string id, string markdown, string path)
     {
         var headers = SectionHeader().Matches(markdown);
@@ -94,6 +99,8 @@ internal static partial class DatasetImport
     /// <summary>
     /// Проверяет уникальность вопросов, согласованность разметки и наличие эталонных разделов в выбранном корпусе.
     /// </summary>
+    /// <param name="questions">Набор вопросов с эталонной разметкой.</param>
+    /// <param name="corpus">Снимок корпуса для проверки ссылок на разделы.</param>
     public static void Validate(QuestionSet questions, Corpus corpus)
     {
         Require(questions.Cases.Length > 0, "The question set is empty.");
@@ -140,6 +147,7 @@ internal static partial class DatasetImport
     /// <summary>
     /// Проверяет названия моделей, текст промпта и положительные значения настроек поиска и разбиения.
     /// </summary>
+    /// <param name="experiment">Проверяемые настройки эксперимента.</param>
     public static void Validate(Experiment experiment)
     {
         Require(
@@ -153,6 +161,7 @@ internal static partial class DatasetImport
     /// <summary>
     /// Определяет, является ли значение факта числом, логическим значением или непустой строкой.
     /// </summary>
+    /// <param name="value">Проверяемое значение факта в формате JSON.</param>
     private static bool IsFactValue(JsonElement value) => value.ValueKind switch
     {
         JsonValueKind.True or JsonValueKind.False or JsonValueKind.Number => true,
@@ -163,12 +172,16 @@ internal static partial class DatasetImport
     /// <summary>
     /// Проверяет формат идентификатора и включает контекст в сообщение об ошибке.
     /// </summary>
+    /// <param name="id">Проверяемый идентификатор.</param>
+    /// <param name="context">Источник идентификатора для сообщения об ошибке.</param>
     private static void RequireIdentifier(string id, string context) => 
         Require(Identifier().IsMatch(id), $"Invalid identifier '{id}' in {context}.");
 
     /// <summary>
     /// Выбрасывает исключение с указанным сообщением при нарушении условия проверки.
     /// </summary>
+    /// <param name="condition">Условие, которому должны удовлетворять данные.</param>
+    /// <param name="message">Сообщение об ошибке при невыполнении условия.</param>
     private static void Require([System.Diagnostics.CodeAnalysis.DoesNotReturnIf(false)] bool condition, string message)
     {
         if (!condition)
