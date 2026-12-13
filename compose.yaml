@@ -21,15 +21,34 @@ services:
       - "127.0.0.1:${EVALUATION_API_PORT:-5101}:8080"
 
   rag-service:
+    image: rag-audit-rag-service
     build:
       context: .
       args:
         PROJECT_NAME: RagAudit.RagService
     command: ["dotnet", "RagAudit.RagService.dll"]
-    environment: *app-environment
+    environment:
+      <<: *app-environment
+      ConnectionStrings__Rag: "Host=postgres;Database=rag;Username=rag_audit;Password=${POSTGRES_PASSWORD:-rag-audit-local}"
+      Kestrel__Endpoints__Http__Url: http://0.0.0.0:8080
+      Kestrel__Endpoints__Grpc__Url: http://0.0.0.0:8081
+      Rag__DatasetStore: /datasets
+      Rag__ModelProvider: ${RAG_MODEL_PROVIDER:-OpenAI}
+      Rag__OpenAiApiKey: ${OPENAI_API_KEY:-}
+      Rag__EmbeddingTimeoutSeconds: ${RAG_EMBEDDING_TIMEOUT_SECONDS:-30}
+      Rag__GenerationTimeoutSeconds: ${RAG_GENERATION_TIMEOUT_SECONDS:-60}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - type: bind
+        source: ${RAG_DATASET_STORE:-./.artifacts/dataset-store}
+        target: /datasets
+        read_only: true
     healthcheck: *app-healthcheck
     ports:
       - "127.0.0.1:${RAG_SERVICE_PORT:-5102}:8080"
+      - "127.0.0.1:${RAG_GRPC_PORT:-5202}:8081"
 
   dashboard:
     build:

@@ -6,4 +6,7 @@
     <Project Path="src/RagAudit.Evaluation.Worker/RagAudit.Evaluation.Worker.csproj" />
     <Project Path="src/RagAudit.RagService/RagAudit.RagService.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RagAudit.RagService.Tests/RagAudit.RagService.Tests.csproj" />
+  </Folder>
 </Solution>

@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package ragaudit.rag.v1;
+option csharp_namespace = "RagAudit.Rag.V1";
+
+service Rag {
+  // Publishes a complete, immutable index or returns an existing identical version.
+  rpc BuildIndex (BuildIndexRequest) returns (BuildIndexResponse);
+  rpc Answer (AnswerRequest) returns (AnswerResponse);
+}
+
+message BuildIndexRequest {
+  string corpus_version = 1;
+  string experiment_version = 2;
+}
+
+message BuildIndexResponse {
+  string index_version = 1;
+  int32 chunk_count = 2;
+}
+
+message AnswerRequest {
+  string index_version = 1;
+  string question = 2;
+}
+
+message SourceSection {
+  string document_id = 1;
+  string section_id = 2;
+}
+
+message Chunk {
+  string chunk_id = 1;
+  string markdown = 2;
+  repeated SourceSection sources = 3;
+}
+
+message RankedChunk {
+  Chunk chunk = 1;
+  // One-based rank. Smaller cosine distances indicate closer matches.
+  int32 rank = 2;
+  double cosine_distance = 3;
+}
+
+message AnswerResponse {
+  string index_version = 1;
+  repeated RankedChunk ranked_chunks = 2;
+  repeated Chunk context_chunks = 3;
+  // Exact context JSON sent to generation, in context_chunks order.
+  string context_json = 4;
+  string answer = 5;
+  repeated string cited_chunk_ids = 6;
+  // Search includes question embedding and vector retrieval.
+  double search_ms = 7;
+  double generation_ms = 8;
+}
