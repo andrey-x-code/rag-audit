@@ -5,6 +5,7 @@ ARG PROJECT_NAME
 COPY global.json Directory.Build.props Directory.Packages.props RagAudit.slnx ./
 COPY src/RagAudit.Dashboard/*.csproj src/RagAudit.Dashboard/
 COPY src/RagAudit.Datasets/*.csproj src/RagAudit.Datasets/
+COPY src/RagAudit.Evaluation/*.csproj src/RagAudit.Evaluation/
 COPY src/RagAudit.Evaluation.Api/*.csproj src/RagAudit.Evaluation.Api/
 COPY src/RagAudit.Evaluation.Worker/*.csproj src/RagAudit.Evaluation.Worker/
 COPY src/RagAudit.RagService/*.csproj src/RagAudit.RagService/

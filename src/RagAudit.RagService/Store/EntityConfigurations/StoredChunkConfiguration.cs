@@ -1,9 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using RagAudit.RagService.Store;
 using RagAudit.RagService.Store.Entities;
 
-namespace RagAudit.RagService.Configurations;
+namespace RagAudit.RagService.Store.EntityConfigurations;
 
 /// <summary>Настраивает таблицу фрагментов и их эмбеддингов.</summary>
 internal sealed class StoredChunkConfiguration : IEntityTypeConfiguration<StoredChunk>

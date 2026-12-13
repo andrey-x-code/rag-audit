@@ -4,6 +4,7 @@
     <Project Path="src/RagAudit.Datasets/RagAudit.Datasets.csproj" />
     <Project Path="src/RagAudit.Evaluation.Api/RagAudit.Evaluation.Api.csproj" />
     <Project Path="src/RagAudit.Evaluation.Worker/RagAudit.Evaluation.Worker.csproj" />
+    <Project Path="src/RagAudit.Evaluation/RagAudit.Evaluation.csproj" />
     <Project Path="src/RagAudit.RagService/RagAudit.RagService.csproj" />
   </Folder>
   <Folder Name="/tests/">

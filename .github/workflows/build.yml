@@ -70,3 +70,26 @@ jobs:
             cat .artifacts/rag-service.log
             exit 1
           fi
+
+  evaluation-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RAG_MODEL_PROVIDER: Deterministic
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Start Evaluation services
+        run: |
+          mkdir -p .artifacts/dataset-store
+          docker compose up --detach --build --wait --wait-timeout 120 evaluation-worker
+      - name: Run Evaluation smoke test
+        run: python tests/evaluation-smoke.py
+      - name: Show Compose logs on failure
+        if: failure()
+        run: docker compose logs --tail 200 evaluation-api evaluation-worker rag-service postgres rabbitmq

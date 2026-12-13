@@ -15,7 +15,21 @@ services:
       args:
         PROJECT_NAME: RagAudit.Evaluation.Api
     command: ["dotnet", "RagAudit.Evaluation.Api.dll"]
-    environment: *app-environment
+    environment:
+      <<: *app-environment
+      ConnectionStrings__Evaluation: &evaluation-db "Host=postgres;Database=evaluation;Username=rag_audit;Password=${POSTGRES_PASSWORD:-rag-audit-local}"
+      Evaluation__RagUrl: http://rag-service:8081
+      Evaluation__DatasetStore: /datasets
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rag-service:
+        condition: service_healthy
+    volumes:
+      - type: bind
+        source: ${RAG_DATASET_STORE:-./.artifacts/dataset-store}
+        target: /datasets
+        read_only: true
     healthcheck: *app-healthcheck
     ports:
       - "127.0.0.1:${EVALUATION_API_PORT:-5101}:8080"
@@ -67,7 +81,19 @@ services:
       args:
         PROJECT_NAME: RagAudit.Evaluation.Worker
     command: ["dotnet", "RagAudit.Evaluation.Worker.dll"]
-    environment: *app-environment
+    environment:
+      <<: *app-environment
+      ConnectionStrings__Evaluation: *evaluation-db
+      Evaluation__RagUrl: http://rag-service:8081
+      Evaluation__RabbitHost: rabbitmq
+      Evaluation__RabbitUser: rag_audit
+      Evaluation__RabbitPassword: ${RABBITMQ_DEFAULT_PASS:-rag-audit-local}
+      Evaluation__MaxAttempts: ${EVALUATION_MAX_ATTEMPTS:-3}
+    depends_on:
+      evaluation-api:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     healthcheck: *app-healthcheck
     ports:
       - "127.0.0.1:${EVALUATION_WORKER_PORT:-5104}:8080"

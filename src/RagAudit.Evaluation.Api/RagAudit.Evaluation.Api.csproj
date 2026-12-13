@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RagAudit.Evaluation\RagAudit.Evaluation.csproj" />
+    <ProjectReference Include="..\RagAudit.Datasets\RagAudit.Datasets.csproj" />
   </ItemGroup>
 </Project>
