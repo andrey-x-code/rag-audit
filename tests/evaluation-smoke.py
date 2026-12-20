@@ -119,6 +119,19 @@ def main():
     ):
         raise RuntimeError("Evaluation API returned incomplete results.")
 
+    _, _, metrics = request_json(f"{run_url}/metrics")
+    answerable = sum(question["has_answer"] for question in questions)
+    for name in ("hitAt5", "sourceInContext"):
+        if metrics[name]["sampleSize"] != answerable:
+            raise RuntimeError(f"Unexpected sample size for {name}: {metrics[name]}")
+    for name in ("searchLatency", "generationLatency"):
+        if metrics[name]["sampleSize"] != len(questions) or metrics[name]["p95Ms"] is None:
+            raise RuntimeError(f"Missing latency metrics for {name}: {metrics[name]}")
+    if metrics["technicalFailures"] != {"count": 0, "sampleSize": len(questions)}:
+        raise RuntimeError(f"Unexpected technical failures: {metrics['technicalFailures']}")
+    if any(result["assessment"]["answer"] is None or result["diagnosis"] is None for result in results):
+        raise RuntimeError("The deterministic judge did not produce a saved assessment and diagnosis per case.")
+
     password = os.getenv("RABBITMQ_DEFAULT_PASS", "rag-audit-local")
     credentials = base64.b64encode(f"rag_audit:{password}".encode("utf-8")).decode("ascii")
     verify_duplicate(

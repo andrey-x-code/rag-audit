@@ -6,10 +6,13 @@ using Microsoft.EntityFrameworkCore;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using RabbitMQ.Client.Exceptions;
+using RagAudit.Datasets;
+using RagAudit.Evaluation.Metrics;
 using RagAudit.Evaluation.Store;
 using RagAudit.Evaluation.Store.Entities;
 using RagAudit.Evaluation.Store.Entities.Enums;
 using RagAudit.Evaluation.Worker.Models;
+using RagAudit.Evaluation.Worker.Scoring;
 using RagAudit.Rag.V1;
 using RagClient = RagAudit.Rag.V1.Rag.RagClient;
 
@@ -20,10 +23,13 @@ namespace RagAudit.Evaluation.Worker.RabbitMq.Consumers;
 /// <param name="rag">gRPC-клиент RAG Service.</param>
 /// <param name="configuration">Настройки обработки заданий и повторов.</param>
 /// <param name="logger">Журнал обработки заданий.</param>
+/// <param name="snapshots">Хранилище закреплённых эталонных вопросов.</param>
+/// <param name="judge">Судья для оценки ответов по эталону и контексту.</param>
 internal sealed class CaseConsumer(IDbContextFactory<EvaluationDbContext> database, RagClient rag,
-    IConfiguration configuration, ILogger<CaseConsumer> logger)
+    IConfiguration configuration, ILogger<CaseConsumer> logger, DatasetSnapshots snapshots, IAnswerJudge judge)
 {
     private const ushort BatchSize = 32;
+    private static readonly JsonSerializerOptions AssessmentJson = new(JsonSerializerDefaults.Web);
     private static readonly TimeSpan BatchWindow = TimeSpan.FromMilliseconds(100);
     private readonly Channel<(ulong Tag, byte[] Body)> _deliveries =
         Channel.CreateBounded<(ulong Tag, byte[] Body)>(new BoundedChannelOptions(BatchSize) { SingleReader = true });
@@ -140,13 +146,14 @@ internal sealed class CaseConsumer(IDbContextFactory<EvaluationDbContext> databa
         if (item is null || item.State != CaseState.Pending || item.Attempt != message.Attempt)
             return;
 
-        var index = await db.Runs.Where(run => run.Id == item.RunId).Select(run => run.IndexVersion).SingleAsync(cancellationToken);
+        var run = await db.Runs.SingleAsync(run => run.Id == item.RunId, cancellationToken);
         OutboxMessage? followUp = null;
         try
         {
-            var answer = await rag.AnswerAsync(new AnswerRequest { IndexVersion = index, Question = item.Question },
+            var answer = await rag.AnswerAsync(new AnswerRequest { IndexVersion = run.IndexVersion, Question = item.Question },
                 deadline: DateTime.UtcNow.AddMinutes(2), cancellationToken: cancellationToken);
             item.ResultJson = JsonFormatter.Default.Format(answer);
+            item.AssessmentJson = await AssessAsync(run, item, answer, cancellationToken);
             item.State = CaseState.Succeeded;
             item.CompletedAt = DateTimeOffset.UtcNow;
         }
@@ -185,6 +192,34 @@ internal sealed class CaseConsumer(IDbContextFactory<EvaluationDbContext> databa
         catch (DbUpdateConcurrencyException)
         {
             logger.LogDebug("Evaluation case {RunId}/{CaseId} was processed by another delivery.", message.RunId, message.CaseId);
+        }
+    }
+
+    private async Task<string> AssessAsync(EvaluationRun run, EvaluationCase item, AnswerResponse answer,
+        CancellationToken cancellationToken)
+    {
+        RetrievalAssessment? retrieval = null;
+        try
+        {
+            var questions = await snapshots.ReadQuestionsAsync(run.CorpusVersion, run.QuestionSetVersion, cancellationToken);
+            var question = questions.SingleOrDefault(question => question.CaseId == item.CaseId)
+                ?? throw new InvalidDataException("The question is missing from the pinned snapshot.");
+            retrieval = RetrievalAssessment.Evaluate(question, answer);
+            var output = await judge.JudgeAsync(question, answer, cancellationToken);
+            var assessment = AnswerScoring.Evaluate(question, answer, judge.Version, output);
+            return JsonSerializer.Serialize(new SavedAssessment(judge.Version, AnswerScoring.RubricVersion, retrieval, assessment, null), AssessmentJson);
+        }
+        catch (Exception error) when (!cancellationToken.IsCancellationRequested && error is
+            (IOException or InvalidDataException or HttpRequestException or JsonException or OperationCanceledException or KeyNotFoundException))
+        {
+            logger.LogWarning(error, "Assessment failed for {RunId}/{CaseId}.", item.RunId, item.CaseId);
+            var code = error switch
+            {
+                OperationCanceledException => "JudgeTimeout",
+                HttpRequestException => "JudgeRequestFailed",
+                _ => "AssessmentUnavailable"
+            };
+            return JsonSerializer.Serialize(new SavedAssessment(judge.Version, AnswerScoring.RubricVersion, retrieval, null, code), AssessmentJson);
         }
     }
 }

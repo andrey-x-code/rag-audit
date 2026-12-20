@@ -30,7 +30,7 @@ public sealed record Section(string SectionId, string Title, string Markdown);
 /// </summary>
 /// <param name="DocumentId">Идентификатор документа с подтверждением ответа.</param>
 /// <param name="SectionId">Идентификатор подтверждающего раздела.</param>
-internal readonly record struct Source(string DocumentId, string SectionId);
+public readonly record struct Source(string DocumentId, string SectionId);
 
 /// <summary>
 /// Набор вопросов для оценки ответов по корпусу.
@@ -46,7 +46,7 @@ internal sealed record QuestionSet(Question[] Cases);
 /// <param name="HasAnswer">Признак того, что в корпусе есть ответ.</param>
 /// <param name="ExpectedFacts">Ожидаемые факты в ответе.</param>
 /// <param name="Sources">Ссылки на подтверждающие разделы.</param>
-internal sealed record Question(
+public sealed record Question(
     string CaseId, 
     [property: JsonPropertyName("question")] string QuestionText, 
     bool HasAnswer,
@@ -58,7 +58,7 @@ internal sealed record Question(
 /// </summary>
 /// <param name="Key">Название ожидаемого факта.</param>
 /// <param name="Value">Эталонное скалярное значение JSON.</param>
-internal sealed record Fact(string Key, JsonElement Value);
+public sealed record Fact(string Key, JsonElement Value);
 
 /// <summary>
 /// Настройки моделей, промпта, количества результатов поиска и размера фрагментов.

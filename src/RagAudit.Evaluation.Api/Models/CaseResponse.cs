@@ -1,4 +1,5 @@
 using System.Text.Json;
+using RagAudit.Evaluation.Metrics;
 using RagAudit.Evaluation.Store.Entities.Enums;
 
 namespace RagAudit.Evaluation.Api.Models;
@@ -11,6 +12,11 @@ namespace RagAudit.Evaluation.Api.Models;
 /// <param name="Result">Ответ RAG в формате JSON после успешной обработки.</param>
 /// <param name="ErrorCode">Код окончательной ошибки, если обработка завершилась с ошибкой.</param>
 /// <param name="CompletedAt">Время завершения обработки вопроса.</param>
+/// <param name="Retrieval">Совпадения с эталоном для вопроса с ответом в корпусе.</param>
+/// <param name="Assessment">Сохранённые оценки, объяснения и доказательства или код сбоя оценки.</param>
+/// <param name="Diagnosis">Диагноз завершённого кейса.</param>
+/// <param name="SearchMs">Длительность поиска в миллисекундах.</param>
+/// <param name="GenerationMs">Длительность генерации в миллисекундах.</param>
 internal sealed record CaseResponse(
     string CaseId, 
     string Question,
@@ -18,4 +24,9 @@ internal sealed record CaseResponse(
     int Attempt,
     JsonElement? Result, 
     string? ErrorCode,
-    DateTimeOffset? CompletedAt);
+    DateTimeOffset? CompletedAt,
+    RetrievalAssessment? Retrieval,
+    SavedAssessment? Assessment,
+    CaseDiagnosis? Diagnosis,
+    double? SearchMs,
+    double? GenerationMs);

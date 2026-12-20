@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <ProjectReference Include="../RagAudit.Datasets/RagAudit.Datasets.csproj" />
+  </ItemGroup>
+  <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <Protobuf Include="../RagAudit.RagService/Protos/rag.proto" GrpcServices="Client" />
   </ItemGroup>

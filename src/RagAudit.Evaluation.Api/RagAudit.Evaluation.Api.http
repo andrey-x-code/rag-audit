@@ -26,5 +26,8 @@ GET {{baseUrl}}/api/runs/{{createRun.response.body.$.runId}}
 ### Получить результаты вопросов
 GET {{baseUrl}}/api/runs/{{createRun.response.body.$.runId}}/results
 
+### Получить метрики прогона и объёмы выборок
+GET {{baseUrl}}/api/runs/{{createRun.response.body.$.runId}}/metrics
+
 ### Несуществующий прогон
 GET {{baseUrl}}/api/runs/00000000-0000-0000-0000-000000000000
