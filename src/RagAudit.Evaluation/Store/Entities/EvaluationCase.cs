@@ -1,4 +1,4 @@
-﻿using RagAudit.Evaluation.Store.Entities.Enums;
+using RagAudit.Evaluation.Store.Entities.Enums;
 
 namespace RagAudit.Evaluation.Store.Entities;
 
@@ -22,6 +22,9 @@ public sealed class EvaluationCase
     
     /// <summary>Ответ RAG в формате JSON после успешной обработки.</summary>
     public string? ResultJson { get; set; }
+
+    /// <summary>Версионированная оценка ответа или код ошибки судьи.</summary>
+    public string? AssessmentJson { get; set; }
     
     /// <summary>Код окончательной ошибки задания.</summary>
     public string? ErrorCode { get; set; }

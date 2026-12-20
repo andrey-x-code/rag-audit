@@ -13,11 +13,19 @@ public sealed class DatasetSnapshots(string root)
     public async Task<IReadOnlyList<DatasetCase>> ReadCasesAsync(string corpusVersion, string questionSetVersion,
         CancellationToken cancellationToken = default)
     {
+        var questions = await ReadQuestionsAsync(corpusVersion, questionSetVersion, cancellationToken);
+        return questions.Select(question => new DatasetCase(question.CaseId, question.QuestionText)).ToArray();
+    }
+
+    /// <summary>Читает эталонные вопросы и проверяет их ссылки по закреплённому корпусу.</summary>
+    public async Task<IReadOnlyList<Question>> ReadQuestionsAsync(string corpusVersion, string questionSetVersion,
+        CancellationToken cancellationToken = default)
+    {
         var corpus = await ReadCorpusAsync(corpusVersion, cancellationToken);
         var questions = await store.ReadVersionAsync("question-sets", questionSetVersion, DatasetJson.Default.QuestionSet,
             cancellationToken);
         DatasetImport.Validate(questions, corpus);
-        return questions.Cases.Select(question => new DatasetCase(question.CaseId, question.QuestionText)).ToArray();
+        return questions.Cases;
     }
 
     /// <summary>Загружает снимок корпуса после проверки контрольной суммы.</summary>

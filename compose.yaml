@@ -89,6 +89,14 @@ services:
       Evaluation__RabbitUser: rag_audit
       Evaluation__RabbitPassword: ${RABBITMQ_DEFAULT_PASS:-rag-audit-local}
       Evaluation__MaxAttempts: ${EVALUATION_MAX_ATTEMPTS:-3}
+      Evaluation__DatasetStore: /datasets
+      Evaluation__JudgeProvider: ${EVALUATION_JUDGE_PROVIDER:-OpenAI}
+      Evaluation__OpenAiApiKey: ${OPENAI_API_KEY:-}
+    volumes:
+      - type: bind
+        source: ${RAG_DATASET_STORE:-./.artifacts/dataset-store}
+        target: /datasets
+        read_only: true
     depends_on:
       evaluation-api:
         condition: service_healthy

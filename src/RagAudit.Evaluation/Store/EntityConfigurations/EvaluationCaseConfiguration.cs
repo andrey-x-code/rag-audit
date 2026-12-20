@@ -12,6 +12,7 @@ internal sealed class EvaluationCaseConfiguration : IEntityTypeConfiguration<Eva
         builder.ToTable("evaluation_cases").HasKey(item => new { item.RunId, item.CaseId });
 
         builder.Property(item => item.ResultJson).HasColumnType("jsonb");
+        builder.Property(item => item.AssessmentJson).HasColumnType("jsonb");
         builder.Property(item => item.Attempt).IsConcurrencyToken();
         builder.Property(item => item.State).IsConcurrencyToken();
         

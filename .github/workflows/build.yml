@@ -34,7 +34,7 @@ jobs:
       - run: dotnet restore RagAudit.slnx
       - run: dotnet build RagAudit.slnx --configuration Release --no-restore
       - name: Run unit tests
-        run: dotnet test RagAudit.slnx --configuration Release --no-build --filter "Category!=Integration"
+        run: dotnet test RagAudit.slnx --configuration Release --no-build --filter "Category!=Integration&Category!=JudgeCalibration"
       - name: Run gRPC integration tests
         shell: bash
         env:
@@ -76,6 +76,7 @@ jobs:
     timeout-minutes: 15
     env:
       RAG_MODEL_PROVIDER: Deterministic
+      EVALUATION_JUDGE_PROVIDER: Deterministic
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-dotnet@v5

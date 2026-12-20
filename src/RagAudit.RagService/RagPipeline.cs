@@ -81,9 +81,10 @@ internal sealed class RagPipeline(DatasetSnapshots snapshots, MarkdownChunker ch
         
         generation.Stop();
 
-        var allowed = chunks.Select(chunk => chunk.Id).ToHashSet(StringComparer.Ordinal);
-        if (string.IsNullOrWhiteSpace(answer.Answer) || answer.CitedChunkIds.Any(id => !allowed.Contains(id)))
-            throw new JsonException("The model returned an empty answer or cited an unknown chunk.");
+        if (string.IsNullOrWhiteSpace(answer.Answer))
+            throw new JsonException("The model returned an empty answer.");
+
+        // Preserve invalid citation IDs so Evaluation can score the generated citations.
 
         var output = answer with { CitedChunkIds = answer.CitedChunkIds.Distinct(StringComparer.Ordinal).ToArray() };
         return new RagAnswer(hits, input, output, search.Elapsed.TotalMilliseconds, generation.Elapsed.TotalMilliseconds);

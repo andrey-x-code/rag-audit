@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using RagAudit.Evaluation;
 using RagAudit.Evaluation.Store;
 
 #nullable disable
@@ -23,13 +22,16 @@ namespace RagAudit.Evaluation.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("RagAudit.Evaluation.EvaluationCase", b =>
+            modelBuilder.Entity("RagAudit.Evaluation.Store.Entities.EvaluationCase", b =>
                 {
                     b.Property<Guid>("RunId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("CaseId")
                         .HasColumnType("text");
+
+                    b.Property<string>("AssessmentJson")
+                        .HasColumnType("jsonb");
 
                     b.Property<int>("Attempt")
                         .IsConcurrencyToken()
@@ -57,7 +59,7 @@ namespace RagAudit.Evaluation.Api.Migrations
                     b.ToTable("evaluation_cases", (string)null);
                 });
 
-            modelBuilder.Entity("RagAudit.Evaluation.EvaluationRun", b =>
+            modelBuilder.Entity("RagAudit.Evaluation.Store.Entities.EvaluationRun", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -87,7 +89,7 @@ namespace RagAudit.Evaluation.Api.Migrations
                     b.ToTable("evaluation_runs", (string)null);
                 });
 
-            modelBuilder.Entity("RagAudit.Evaluation.OutboxMessage", b =>
+            modelBuilder.Entity("RagAudit.Evaluation.Store.Entities.OutboxMessage", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -125,18 +127,18 @@ namespace RagAudit.Evaluation.Api.Migrations
                     b.ToTable("evaluation_outbox", (string)null);
                 });
 
-            modelBuilder.Entity("RagAudit.Evaluation.EvaluationCase", b =>
+            modelBuilder.Entity("RagAudit.Evaluation.Store.Entities.EvaluationCase", b =>
                 {
-                    b.HasOne("RagAudit.Evaluation.EvaluationRun", null)
+                    b.HasOne("RagAudit.Evaluation.Store.Entities.EvaluationRun", null)
                         .WithMany()
                         .HasForeignKey("RunId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("RagAudit.Evaluation.OutboxMessage", b =>
+            modelBuilder.Entity("RagAudit.Evaluation.Store.Entities.OutboxMessage", b =>
                 {
-                    b.HasOne("RagAudit.Evaluation.EvaluationCase", null)
+                    b.HasOne("RagAudit.Evaluation.Store.Entities.EvaluationCase", null)
                         .WithMany()
                         .HasForeignKey("RunId", "CaseId")
                         .OnDelete(DeleteBehavior.Cascade)

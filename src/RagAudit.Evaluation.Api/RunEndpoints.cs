@@ -1,4 +1,4 @@
-﻿using Grpc.Core;
+using Grpc.Core;
 using Microsoft.AspNetCore.Http.HttpResults;
 using RagAudit.Evaluation.Api.Models;
 
@@ -29,6 +29,11 @@ internal static class RunEndpoints
             .WithName("GetRunResults")
             .WithSummary("Получить результаты")
             .WithDescription("Возвращает состояние и итог каждого вопроса.");
+
+        runs.MapGet("/{id:guid}/metrics", GetMetricsAsync)
+            .WithName("GetRunMetrics")
+            .WithSummary("Получить метрики прогона")
+            .WithDescription("Возвращает значения и размеры выборок по завершённым кейсам.");
     }
 
     /// <summary>Проверяет версии и создаёт прогон.</summary>
@@ -83,5 +88,11 @@ internal static class RunEndpoints
         CancellationToken cancellationToken) => 
         await service.GetResultsAsync(id, cancellationToken) is { } results 
             ? TypedResults.Ok(results) 
+            : TypedResults.NotFound();
+
+    private static async Task<Results<Ok<RunMetrics>, NotFound>> GetMetricsAsync(Guid id, IRunService service,
+        CancellationToken cancellationToken) =>
+        await service.GetMetricsAsync(id, cancellationToken) is { } metrics
+            ? TypedResults.Ok(metrics)
             : TypedResults.NotFound();
 }
